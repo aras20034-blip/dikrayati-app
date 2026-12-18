@@ -25,8 +25,8 @@ jobs:
 
       - name: Setup Capacitor Android project
         run: |
-          mkdir -p www cap-build
-          cp index.html www/index.html
+          mkdir -p cap-build/www
+cp index.html cap-build/www/index.html
           cp package.json cap-build/package.json
           cp capacitor.config.json cap-build/capacitor.config.json
           cd cap-build
