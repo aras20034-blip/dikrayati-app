@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ذكرياتي - يومياتي الرقمية</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #eef2f9;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: rgba(37,99,235,0.12);
+    --accent: #f59e0b;
+    --danger: #ef4444;
+    --border: rgba(15,23,42,0.08);
+    --shadow: 0 10px 25px -10px rgba(15,23,42,0.12);
+    --radius: 20px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #151e31;
+    --surface-2: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-soft: rgba(59,130,246,0.18);
+    --border: rgba(255,255,255,0.08);
+    --shadow: 0 10px 30px -10px rgba(0,0,0,0.45);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    padding-bottom: 92px;
+  }
+  /* Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(244,246,251,0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 12px;
+  }
+  [data-theme="dark"] .topbar { background: rgba(11,17,32,0.88); }
+  .topbar-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 13px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    display: grid; place-items: center; color: #fff; font-size: 19px;
+    box-shadow: 0 6px 14px -4px rgba(37,99,235,0.45);
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.1; }
+  .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    width: 38px; height: 38px; border-radius: 12px;
+    display: grid; place-items: center; cursor: pointer;
+    font-size: 17px; transition: transform .15s;
+  }
+  .icon-btn:active { transform: scale(.93); }
+  .search-wrap {
+    margin-top: 10px; position: relative;
+  }
+  .search-wrap input {
+    width: 100%; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    border-radius: 14px; padding: 10px 38px 10px 14px;
+    font-size: 14px; outline: none;
+  }
+  .search-wrap .s-ico {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    opacity: .6; font-size: 15px; pointer-events: none;
+  }
+  /* Content */
+  .content { padding: 14px 16px; }
+  .section-title {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 12px 0 10px;
+  }
+  .section-title h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .chip-row {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip {
+    white-space: nowrap; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: .15s;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  /* Flashback card */
+  .flashback {
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%);
+    color: #fff; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 12px 28px -12px rgba(37,99,235,0.55);
+    cursor: pointer; position: relative; overflow: hidden;
+  }
+  .flashback::after {
+    content: "✦"; position: absolute; left: 16px; top: 10px; font-size: 56px; opacity: .12;
+  }
+  .fb-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.2); padding: 4px 10px;
+    border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .flashback h3 { margin: 8px 0 4px; font-size: 17px; }
+  .flashback p { margin: 0; font-size: 13px; opacity: .9; }
+  /* Memory Card */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    box-shadow: var(--shadow); margin-bottom: 14px;
+    cursor: pointer; transition: transform .15s;
+  }
+  .card:active { transform: scale(.99); }
+  .card-media {
+    width: 100%; height: 210px; position: relative; overflow: hidden;
+    background: var(--surface-2); display: grid; place-items: center;
+  }
+  .card-media img, .card-media video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .media-badges {
+    position: absolute; top: 10px; right: 10px; left: 10px;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .pill {
+    background: rgba(15,23,42,0.68); color: #fff;
+    backdrop-filter: blur(8px); padding: 4px 10px;
+    border-radius: 999px; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .pill-work {
+    background: rgba(245,158,11,0.92); color: #0f172a;
+  }
+  .fav-btn {
+    pointer-events: auto; border: none;
+    background: rgba(15,23,42,0.6); color: #fff;
+    width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer; font-size: 16px;
+  }
+  .card-body { padding: 13px 14px 14px; }
+  .card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 800; }
+  .card-meta {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;
+    font-size: 12px; color: var(--muted);
+  }
+  .card-desc {
+    margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--text); opacity: .9;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .work-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 8px; padding: 4px 10px; border-radius: 10px;
+    background: rgba(245,158,11,0.14); color: #b45309;
+    font-size: 12px; font-weight: 700;
+  }
+  [data-theme="dark"] .work-tag { color: #fbbf24; }
+  /* Albums grid */
+  .album-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .album-card {
+    border-radius: var(--radius); padding: 15px;
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: var(--shadow); cursor: pointer; position: relative;
+  }
+  .album-icon {
+    width: 46px; height: 46px; border-radius: 15px;
+    display: grid; place-items: center; font-size: 24px; color: #fff;
+    margin-bottom: 10px;
+  }
+  .album-card h3 { margin: 0; font-size: 15px; font-weight: 800; }
+  .album-card p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 14px; text-align: center;
+  }
+  .stat-num { font-size: 26px; font-weight: 900; color: var(--primary); }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+  }
+  .panel h3 { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
+  .panel p { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  /* Buttons */
+  .btn {
+    border: none; border-radius: 14px; padding: 10px 15px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform .12s; font-family: inherit;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-amber { background: #f59e0b; color: #0f172a; }
+  .btn-danger { background: rgba(239,68,68,0.12); color: var(--danger); }
+  .btn-full { width: 100%; }
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 520px; z-index: 40;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 8px 6px 12px;
+  }
+  [data-theme="dark"] .bottom-nav { background: rgba(21,30,49,0.94); }
+  .nav-item {
+    border: none; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 0;
+    font-family: inherit;
+  }
+  .nav-item .ico { font-size: 20px; }
+  .nav-item.active { color: var(--primary); }
+  .fab {
+    position: fixed; bottom: 78px; left: 50%; transform: translateX(calc(-50% + 185px));
+    z-index: 45; width: 56px; height: 56px; border-radius: 18px;
+    border: none; background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff; font-size: 28px; display: grid; place-items: center;
+    box-shadow: 0 10px 24px -6px rgba(37,99,235,0.6); cursor: pointer;
+  }
+  @media (max-width: 520px) {
+    .fab { left: 18px; transform: none; }
+  }
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(15,23,42,0.55); backdrop-filter: blur(4px);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 520px; max-height: 92vh;
+    background: var(--surface); color: var(--text);
+    border-radius: 24px 24px 0 0; overflow-y: auto;
+    padding: 16px 16px 26px; animation: slideUp .22s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; position: sticky; top: 0; background: var(--surface); padding-bottom: 8px;
+  }
+  .modal-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+  .field input, .field textarea, .field select {
+    width: 100%; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text);
+    border-radius: 13px; padding: 10px 12px; font-size: 14px;
+    font-family: inherit; outline: none;
+  }
+  .field textarea { min-height: 82px; resize: vertical; }
+  .media-preview-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;
+  }
+  .mp-item {
+    position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden;
+    background: var(--surface-2);
+  }
+  .mp-item img, .mp-item video { width: 100%; height: 100%; object-fit: cover; }
+  .mp-del {
+    position: absolute; top: 4px; left: 4px;
+    border: none; background: rgba(239,68,68,.9); color: #fff;
+    width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 12px;
+  }
+  .color-dots { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cdot {
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent;
+  }
+  .cdot.active { border-color: var(--text); transform: scale(1.1); }
+  /* Slideshow */
+  .slideshow {
+    position: fixed; inset: 0; z-index: 100; background: #000; color: #fff;
+    display: none; flex-direction: column;
+  }
+  .slideshow.open { display: flex; }
+  .ss-bars {
+    position: absolute; top: 12px; left: 12px; right: 12px; z-index: 10;
+    display: flex; gap: 4px;
+  }
+  .ss-bar { flex: 1; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.28); overflow: hidden; }
+  .ss-bar-fill { height: 100%; width: 0%; background: #fff; }
+  .ss-top {
+    position: absolute; top: 24px; left: 14px; right: 14px; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .ss-stage {
+    flex: 1; position: relative; overflow: hidden; display: grid; place-items: center;
+  }
+  .ss-media {
+    width: 100%; height: 100%; object-fit: cover;
+    animation: kenBurns 6s ease-out forwards;
+  }
+  @keyframes kenBurns {
+    from { transform: scale(1.0); }
+    to { transform: scale(1.08); }
+  }
+  .ss-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.88) 70%);
+    padding: 40px 18px 18px;
+  }
+  .ss-controls {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px;
+  }
+  .ss-btn {
+    border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.14);
+    color: #fff; border-radius: 12px; padding: 7px 12px; font-size: 13px; font-weight: 700;
+    cursor: pointer; backdrop-filter: blur(8px);
+  }
+  .ss-btn.active { background: #fff; color: #000; }
+  .toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 200; background: #0f172a; color: #fff;
+    padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    box-shadow: 0 10px 25px rgba(0,0,0,.3); display: none;
+  }
+  .toast.show { display: block; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translate(-50%,-10px); } to { opacity: 1; transform: translate(-50%,0); } }
+  .empty {
+    text-align: center; padding: 40px 18px; color: var(--muted);
+  }
+  .empty .e-ico { font-size: 46px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-logo">📸</div>
+        <div>
+          <h1>ذكرياتي</h1>
+          <span id="dbStatus">يتم تجهيز التخزين المحلي...</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="icon-btn" id="themeBtn" title="الوضع الليلي">🌙</button>
+      </div>
+    </div>
+    <div class="search-wrap" id="searchBar">
+      <span class="s-ico">🔍</span>
+      <input type="text" id="searchInput" placeholder="قلب فذكرياتك، المكان، أو نوع العمل...">
+    </div>
+  </header>
+
+  <main class="content" id="mainView"></main>
+
+  <button class="fab" id="addFab" title="إضافة ذكرى جديدة">+</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home"><span class="ico">🏠</span><span>الرئيسية</span></button>
+    <button class="nav-item" data-tab="albums"><span class="ico">📚</span><span>الألبومات</span></button>
+    <button class="nav-item" data-tab="stats"><span class="ico">📊</span><span>بياناتي</span></button>
+    <button class="nav-item" data-tab="favs"><span class="ico">❤️</span><span>المفضلة</span></button>
+  </nav>
+</div>
+
+<!-- Add / Edit Memory Modal -->
+<div class="modal-backdrop" id="memoryModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="memoryModalTitle">إضافة ذكرى جديدة</h2>
+      <button class="icon-btn" onclick="closeModal('memoryModal')">✕</button>
+    </div>
+    <form id="memoryForm">
+      <input type="hidden" id="memId">
+      <div class="field">
+        <label>عنوان الذكرى</label>
+        <input type="text" id="memTitle" required placeholder="مثال: رحلة لأكادير أو يوم عمل مع الفريق">
+      </div>
+      <div class="field">
+        <label>الألبوم</label>
+        <select id="memAlbum" required></select>
+      </div>
+      <div class="field" id="workTypeField">
+        <label>نوع العمل (اختياري - خاص بذكريات الشغل)</label>
+        <input type="text" id="memWorkType" list="workTypeSuggestions" placeholder="مثال: تتبع ورش، صيانة، اجتماع، تخطيط...">
+        <datalist id="workTypeSuggestions">
+          <option value="تتبع ميداني">
+          <option value="صيانة وتقنية">
+          <option value="اجتماع فريق">
+          <option value="تخطيط ومخططات">
+          <option value="تنسيق يومي">
+        </datalist>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>التاريخ</label>
+          <input type="date" id="memDate" required>
+        </div>
+        <div class="field">
+          <label>المكان</label>
+          <input type="text" id="memLocation" placeholder="فين تصورت؟">
+        </div>
+      </div>
+      <div class="field">
+        <label>كيفاش داز داك النهار؟ (القصة والملاحظات)</label>
+        <textarea id="memDesc" placeholder="حكي التفاصيل، شنو طرا، الإحساس ديالك..."></textarea>
+      </div>
+      <div class="field">
+        <label>أجمل جملة / لقطة فداك النهار</label>
+        <input type="text" id="memQuote" placeholder="جملة تبقى كتفكرك بالنهار...">
+      </div>
+      <div class="field">
+        <label>الموسيقى</label>
+        <select id="memMusicPreset">
+          <option value="calm">🎵 هدوء الغروب (مدمجة)</option>
+          <option value="travel">🎵 إيقاع السفر (مدمجة)</option>
+          <option value="coffee">🎵 جلسة قهوة (مدمجة)</option>
+          <option value="none">🔇 بدون موسيقى</option>
+        </select>
+        <div style="margin-top:8px;">
+          <input type="file" id="memAudioFile" accept="audio/*">
+          <small style="color:var(--muted);font-size:11px;">أو اختار ملف MP3 من هاتفك (كيتحفظ فالتخزين المحلي).</small>
+        </div>
+      </div>
+      <div class="field">
+        <label>الصور والفيديوهات</label>
+        <input type="file" id="memMediaFiles" accept="image/*,video/*" multiple>
+        <div class="media-preview-grid" id="memMediaPreview"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="submit" class="btn btn-primary btn-full">💾 حفظ الذكرى</button>
+        <button type="button" class="btn btn-soft" onclick="closeModal('memoryModal')">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add / Edit Album Modal -->
+<div class="modal-backdrop" id="albumModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="albumModalTitle">ألبوم جديد</h2>
+      <button class="icon-btn" onclick="closeModal('albumModal')">✕</button>
+    </div>
+    <form id="albumForm">
+      <input type="hidden" id="albId">
+      <div class="field">
+        <label>اسم الألبوم</label>
+        <input type="text" id="albName" required placeholder="مثال: سفريات الصيف">
+      </div>
+      <div class="field">
+        <label>الإيموجي</label>
+        <input type="text" id="albEmoji" maxlength="4" value="📁" style="font-size:22px;text-align:center;">
+      </div>
+      <div class="field">
+        <label>اللون</label>
+        <div class="color-dots" id="colorDots"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px;">
+        <button type="submit" class="btn btn-primary btn-full">💾 حفظ الألبوم</button>
+        <button type="button" class="btn btn-danger" id="delAlbumBtn" style="display:none;">حذف</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Memory Detail Modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal" id="detailBody"></div>
+</div>
+
+<!-- Slideshow -->
+<div class="slideshow" id="slideshow">
+  <div class="ss-bars" id="ssBars"></div>
+  <div class="ss-top">
+    <div style="font-size:13px;font-weight:700;" id="ssHeaderTitle">عرض الذكريات</div>
+    <button class="ss-btn" onclick="closeSlideshow()">✕ إغلاق</button>
+  </div>
+  <div class="ss-stage" id="ssStage" onclick="nextSlide()"></div>
+  <div class="ss-overlay">
+    <div id="ssMeta"></div>
+    <div class="ss-controls">
+      <div style="display:flex;gap:6px;">
+        <button class="ss-btn" id="ssPlayBtn" onclick="togglePlay(event)">⏸ إيقاف</button>
+        <button class="ss-btn" id="ssMuteBtn" onclick="toggleMute(event)">🔊</button>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button class="ss-btn" data-spd="3000" onclick="setSpeed(3000,event)">3ث</button>
+        <button class="ss-btn active" data-spd="4500" onclick="setSpeed(4500,event)">4ث</button>
+        <button class="ss-btn" data-spd="6500" onclick="setSpeed(6500,event)">6ث</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DB_NAME = 'dikrayati_db_v1';
+const DB_VERSION = 1;
+const COLORS = ['#2563eb','#7c3aed','#059669','#d97706','#dc2626','#db2777','#0891b2','#475569'];
+
+let db = null;
+let state = {
+  tab: 'home',
+  filterAlbum: 'all',
+  openAlbumId: null,
+  search: '',
+  albums: [],
+  memories: [],
+  theme: 'light'
+};
+
+let tempMedia = []; // { id, type, dataUrl }
+let tempAudio = null; // dataUrl or null
+let selectedColor = COLORS[0];
+
+// SVG Generator for built-in sample memories (100% offline, never broken)
+function makeSvg(title, subtitle, c1, c2, emoji) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+    </linearGradient></defs>
+    <rect width="800" height="500" fill="url(#g)"/>
+    <circle cx="680" cy="90" r="140" fill="rgba(255,255,255,0.12)"/>
+    <circle cx="110" cy="430" r="170" fill="rgba(255,255,255,0.08)"/>
+    <text x="400" y="210" font-size="92" text-anchor="middle">${emoji}</text>
+    <text x="400" y="300" font-family="sans-serif" font-weight="bold" font-size="38" fill="#ffffff" text-anchor="middle">${title}</text>
+    <text x="400" y="350" font-family="sans-serif" font-size="22" fill="rgba(255,255,255,0.88)" text-anchor="middle">${subtitle}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+const DEFAULT_ALBUMS = [
+  { id: 'travel', name: 'السفر والخرجات', emoji: '✈️', color: '#2563eb' },
+  { id: 'work', name: 'العمل والشغل', emoji: '🛠️', color: '#d97706' },
+  { id: 'friends', name: 'الأصدقاء', emoji: '☕', color: '#059669' }
+];
+
+const DEFAULT_MEMORIES = [
+  {
+    id: 'm1',
+    albumId: 'travel',
+    title: 'غروب زوين حدا البحر',
+    workType: '',
+    date: '2026-11-12',
+    location: 'أكادير',
+    desc: 'خرجة خفيفة فالعشية، الجو كان بارد والغروب كان خيالي. جلسنا حدا البحر ودرنا تصاور زوينين.',
+    quote: 'أحسن راحة هي جلسة قدام البحر مع الناس لي كيعجبوك.',
+    musicPreset: 'travel',
+    audioData: null,
+    favorite: true,
+    media: [
+      { type: 'image', src: makeSvg('غروب البحر', 'أكادير • نوفمبر 2026', '#1d4ed8', '#f59e0b', '🌅') },
+      { type: 'image', src: makeSvg('الممشى فالعشية', 'لحظات هدوء', '#0f766e', '#2563eb', '🌊') }
+    ]
+  },
+  {
+    id: 'm2',
+    albumId: 'work',
+    title: 'يوم عمل مع الفريق',
+    workType: 'تتبع ميداني وتنسيق',
+    date: '2026-12-03',
+    location: 'الموقع',
+    desc: 'نهار عامر بالخدمة والتنسيق بين الفريق. راجعنا المخططات وضبطنا التفاصيل المهمة باش كلشي يمشي مزيان.',
+    quote: 'الخدمة الجماعية المنظمة كتسهل أصعب المهام.',
+    musicPreset: 'coffee',
+    audioData: null,
+    favorite: false,
+    media: [
+      { type: 'image', src: makeSvg('يوم عمل مع الفريق', 'تتبع ميداني وتنسيق', '#b45309', '#1e293b', '📐') }
+    ]
+  },
+  {
+    id: 'm3',
+    albumId: 'friends',
+    title: 'قهوة وماتش مع الدراري',
+    workType: '',
+    date: '2026-12-10',
+    location: 'القهوة',
+    desc: 'جمعنا مع الأصدقاء، تفرجنا فالماتش وضحكنا بزاف. من أحسن العشيات ديال هاد الشهر.',
+    quote: 'الضحك مع الصحاب كيحيد كاع التعب ديال السيمانة.',
+    musicPreset: 'calm',
+    audioData: null,
+    favorite: true,
+    media: [
+      { type: 'image', src: makeSvg('جلسة الأصدقاء', 'قهوة وماتش زوين', '#047857', '#0f172a', '⚽') }
+    ]
+  }
+];
+
+// IndexedDB Helpers
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('No IndexedDB')); return; }
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('store')) {
+        d.createObjectStore('store');
+      }
+    };
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+function idbGet(key) {
+  return new Promise((resolve, reject) => {
+    if (!db) { resolve(null); return; }
+    const tx = db.transaction('store', 'readonly');
+    const req = tx.objectStore('store').get(key);
+    req.onsuccess = () => resolve(req.result ?? null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbSet(key, val) {
+  return new Promise((resolve, reject) => {
+    if (!db) { resolve(); return; }
+    const tx = db.transaction('store', 'readwrite');
+    tx.objectStore('store').put(val, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function saveAll() {
+  try {
+    await idbSet('albums', state.albums);
+    await idbSet('memories', state.memories);
+    await idbSet('theme', state.theme);
+    updateDbStatus();
+  } catch (err) {
+    try {
+      localStorage.setItem('dikrayati_albums', JSON.stringify(state.albums));
+      localStorage.setItem('dikrayati_memories', JSON.stringify(state.memories));
+    } catch (_) {}
+  }
+}
+
+function updateDbStatus() {
+  const el = document.getElementById('dbStatus');
+  el.textContent = db ? `محفوظ محلياً • ${state.memories.length} ذكريات` : `وضع مؤقت • ${state.memories.length} ذكريات`;
+}
+
+async function init() {
+  try {
+    db = await openDB();
+    const a = await idbGet('albums');
+    const m = await idbGet('memories');
+    const t = await idbGet('theme');
+    state.albums = Array.isArray(a) && a.length ? a : DEFAULT_ALBUMS;
+    state.memories = Array.isArray(m) ? m : DEFAULT_MEMORIES;
+    state.theme = t || 'light';
+    if (!a) await idbSet('albums', state.albums);
+    if (!m) await idbSet('memories', state.memories);
+  } catch (e) {
+    state.albums = JSON.parse(localStorage.getItem('dikrayati_albums') || 'null') || DEFAULT_ALBUMS;
+    state.memories = JSON.parse(localStorage.getItem('dikrayati_memories') || 'null') || DEFAULT_MEMORIES;
+  }
+  applyTheme();
+  updateDbStatus();
+  renderColorDots();
+  render();
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function getAlbum(id) {
+  return state.albums.find(a => a.id === id) || { id: 'other', name: 'عام', emoji: '📁', color: '#475569' };
+}
+
+function renderColorDots() {
+  const wrap = document.getElementById('colorDots');
+  wrap.innerHTML = COLORS.map(c =>
+    `<div class="cdot ${c===selectedColor?'active':''}" style="background:${c}" onclick="pickColor('${c}')"></div>`
+  ).join('');
+}
+function pickColor(c) { selectedColor = c; renderColorDots(); }
+
+// Navigation & Rendering
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.tab = btn.dataset.tab;
+    state.openAlbumId = null;
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('searchBar').style.display = (state.tab === 'home' || state.tab === 'favs') ? 'block' : 'none';
+    render();
+  });
+});
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveAll();
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value.trim().toLowerCase();
+  render();
+});
+
+document.getElementById('addFab').addEventListener('click', () => openMemoryModal(null, state.openAlbumId || undefined));
+
+function render() {
+  const main = document.getElementById('mainView');
+  if (state.tab === 'home') renderHome(main);
+  else if (state.tab === 'albums') renderAlbums(main);
+  else if (state.tab === 'stats') renderStats(main);
+  else if (state.tab === 'favs') renderFavs(main);
+}
+
+function filterMemories(list) {
+  return list.filter(m => {
+    if (!state.search) return true;
+    const hay = `${m.title} ${m.desc} ${m.location} ${m.workType || ''} ${m.quote || ''}`.toLowerCase();
+    return hay.includes(state.search);
+  }).sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+}
+
+function renderMemoryCard(m) {
+  const alb = getAlbum(m.albumId);
+  const first = m.media && m.media[0];
+  const mediaHtml = first
+    ? (first.type === 'video'
+        ? `<video src="${first.src}" muted playsinline></video>`
+        : `<img src="${first.src}" alt="${m.title}">`)
+    : `<div style="font-size:48px;">${alb.emoji}</div>`;
+  const count = m.media ? m.media.length : 0;
+  return `
+    <article class="card" onclick="openDetail('${m.id}')">
+      <div class="card-media">
+        ${mediaHtml}
+        <div class="media-badges">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="pill" style="background:${alb.color}dd;">${alb.emoji} ${alb.name}</span>
+            ${count > 1 ? `<span class="pill">🖼️ ${count}</span>` : ''}
+          </div>
+          <button class="fav-btn" onclick="toggleFav('${m.id}', event)">${m.favorite ? '❤️' : '🤍'}</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-title-row">
+          <h3 class="card-title">${escapeHtml(m.title)}</h3>
+        </div>
+        <div class="card-meta">
+          <span>📅 ${m.date || ''}</span>
+          ${m.location ? `<span>📍 ${escapeHtml(m.location)}</span>` : ''}
+          ${(m.audioData || (m.musicPreset && m.musicPreset !== 'none')) ? `<span>🎵 موسيقى</span>` : ''}
+        </div>
+        ${m.workType ? `<div class="work-tag">💼 نوع العمل: ${escapeHtml(m.workType)}</div>` : ''}
+        ${m.desc ? `<p class="card-desc">${escapeHtml(m.desc)}</p>` : ''}
+      </div>
+    </article>
+  `;
+}
+
+function renderHome(el) {
+  const fb = state.memories[Math.floor(Math.random() * state.memories.length)];
+  const chips = [
+    `<button class="chip ${state.filterAlbum==='all'?'active':''}" onclick="setFilter('all')">الكل</button>`,
+    ...state.albums.map(a => `<button class="chip ${state.filterAlbum===a.id?'active':''}" onclick="setFilter('${a.id}')">${a.emoji} ${escapeHtml(a.name)}</button>`)
+  ].join('');
+
+  let list = state.memories;
+  if (state.filterAlbum !== 'all') list = list.filter(m => m.albumId === state.filterAlbum);
+  list = filterMemories(list);
+
+  el.innerHTML = `
+    ${fb && !state.search && state.filterAlbum === 'all' ? `
+      <div class="flashback" onclick="openDetail('${fb.id}')">
+        <div class="fb-badge">✨ رجوع بالزمن</div>
+        <h3>${escapeHtml(fb.title)}</h3>
+        <p>${fb.date} ${fb.location ? '• ' + escapeHtml(fb.location) : ''}</p>
+      </div>` : ''}
+    <div class="chip-row">${chips}</div>
+    <div class="section-title"><h2>الذكريات (${list.length})</h2></div>
+    ${list.length ? list.map(renderMemoryCard).join('') : `<div class="empty"><div class="e-ico">📭</div><p>ما كاين تا ذكرى هنا دابا. ضغط على + باش تزيد وحدة!</p></div>`}
+  `;
+}
+
+function setFilter(id) { state.filterAlbum = id; render(); }
+
+function renderAlbums(el) {
+  if (state.openAlbumId) {
+    const alb = getAlbum(state.openAlbumId);
+    const list = filterMemories(state.memories.filter(m => m.albumId === alb.id));
+    const totalMedia = list.reduce((s,m) => s + (m.media ? m.media.length : 0), 0);
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <button class="btn btn-soft" onclick="state.openAlbumId=null;render()">→ رجوع</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-soft" onclick="openAlbumModal('${alb.id}')">✏️ تعديل</button>
+        </div>
+      </div>
+      <div class="panel" style="background:linear-gradient(135deg, ${alb.color}, #0f172a);color:#fff;border:none;">
+        <div style="font-size:38px;">${alb.emoji}</div>
+        <h2 style="margin:6px 0 4px;">${escapeHtml(alb.name)}</h2>
+        <p style="color:rgba(255,255,255,0.85);margin:0 0 12px;">${list.length} ذكريات • ${totalMedia} صور/فيديوهات</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" style="background:#fff;color:#0f172a;" onclick="playAlbumSlideshow('${alb.id}')">▶️ تشغيل العرض التلقائي</button>
+          <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="openMemoryModal(null,'${alb.id}')">+ زيد ذكرى</button>
+        </div>
+      </div>
+      ${list.length ? list.map(renderMemoryCard).join('') : `<div class="empty"><div class="e-ico">🖼️</div><p>هاد الألبوم خاوي دابا. زيد فيه أول ذكرى!</p></div>`}
+    `;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="section-title">
+      <h2>الألبومات (${state.albums.length})</h2>
+      <button class="btn btn-primary" onclick="openAlbumModal(null)">+ ألبوم جديد</button>
+    </div>
+    <div class="album-grid">
+      ${state.albums.map(a => {
+        const mems = state.memories.filter(m => m.albumId === a.id);
+        const mediaCount = mems.reduce((s,m) => s + (m.media ? m.media.length : 0), 0);
+        return `
+          <div class="album-card" onclick="state.openAlbumId='${a.id}';render()">
+            <div class="album-icon" style="background:${a.color}">${a.emoji}</div>
+            <h3>${escapeHtml(a.name)}</h3>
+            <p>${mems.length} ذكريات • ${mediaCount} ملفات</p>
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderFavs(el) {
+  const list = filterMemories(state.memories.filter(m => m.favorite));
+  el.innerHTML = `
+    <div class="section-title"><h2>المفضلة (${list.length})</h2></div>
+    ${list.length ? list.map(renderMemoryCard).join('') : `<div class="empty"><div class="e-ico">🤍</div><p>ضغط على القلب فأي ذكرى باش تبان هنا.</p></div>`}
+  `;
+}
+
+function renderStats(el) {
+  const totalMedia = state.memories.reduce((s,m) => s + (m.media ? m.media.length : 0), 0);
+  const favs = state.memories.filter(m => m.favorite).length;
+  el.innerHTML = `
+    <div class="section-title"><h2>إحصائياتي والنسخ الاحتياطي</h2></div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-num">${state.memories.length}</div><div class="stat-lbl">إجمالي الذكريات</div></div>
+      <div class="stat-box"><div class="stat-num">${totalMedia}</div><div class="stat-lbl">صور وفيديوهات</div></div>
+      <div class="stat-box"><div class="stat-num">${state.albums.length}</div><div class="stat-lbl">الألبومات</div></div>
+      <div class="stat-box"><div class="stat-num">${favs}</div><div class="stat-lbl">المفضلة</div></div>
+    </div>
+    <div class="panel">
+      <h3>💾 حفظ ونسخة احتياطية</h3>
+      <p>البيانات ديالك محفوظة أوتوماتيكياً فالهاتف ديالك عبر IndexedDB. تقدر تصدّر نسخة احتياطية (JSON) أو ترجعها فأي وقت.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="exportBackup()">⬇️ تحميل نسخة احتياطية</button>
+        <label class="btn btn-soft" style="cursor:pointer;">
+          ⬆️ استرجاع نسخة
+          <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+        </label>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>🎲 مفاجأة اليوم</h3>
+      <p>خلي التطبيق يختار لك ذكرى عشوائية من أرشيفك.</p>
+      <button class="btn btn-amber btn-full" onclick="openRandom()">✨ افتح ذكرى عشوائية</button>
+    </div>
+  `;
+}
+
+function openRandom() {
+  if (!state.memories.length) return;
+  const r = state.memories[Math.floor(Math.random() * state.memories.length)];
+  openDetail(r.id);
+}
+
+// Modals & Forms
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openMemoryModal(id = null, presetAlbumId = null) {
+  const sel = document.getElementById('memAlbum');
+  sel.innerHTML = state.albums.map(a => `<option value="${a.id}">${a.emoji} ${escapeHtml(a.name)}</option>`).join('');
+  tempMedia = [];
+  tempAudio = null;
+  document.getElementById('memAudioFile').value = '';
+  document.getElementById('memMediaFiles').value = '';
+
+  if (id) {
+    const m = state.memories.find(x => x.id === id);
+    if (!m) return;
+    document.getElementById('memoryModalTitle').textContent = 'تعديل الذكرى';
+    document.getElementById('memId').value = m.id;
+    document.getElementById('memTitle').value = m.title;
+    sel.value = m.albumId;
+    document.getElementById('memWorkType').value = m.workType || '';
+    document.getElementById('memDate').value = m.date || '';
+    document.getElementById('memLocation').value = m.location || '';
+    document.getElementById('memDesc').value = m.desc || '';
+    document.getElementById('memQuote').value = m.quote || '';
+    document.getElementById('memMusicPreset').value = m.musicPreset || 'calm';
+    tempMedia = JSON.parse(JSON.stringify(m.media || []));
+    tempAudio = m.audioData || null;
+  } else {
+    document.getElementById('memoryModalTitle').textContent = 'إضافة ذكرى جديدة';
+    document.getElementById('memId').value = '';
+    document.getElementById('memTitle').value = '';
+    sel.value = presetAlbumId || (state.albums[0] && state.albums[0].id);
+    document.getElementById('memWorkType').value = '';
+    document.getElementById('memDate').value = new Date().toISOString().slice(0,10);
+    document.getElementById('memLocation').value = '';
+    document.getElementById('memDesc').value = '';
+    document.getElementById('memQuote').value = '';
+    document.getElementById('memMusicPreset').value = 'calm';
+  }
+  renderTempMedia();
+  document.getElementById('memoryModal').classList.add('open');
+}
+
+function renderTempMedia() {
+  const wrap = document.getElementById('memMediaPreview');
+  wrap.innerHTML = tempMedia.map((it, idx) => `
+    <div class="mp-item">
+      ${it.type==='video' ? `<video src="${it.src}" muted></video>` : `<img src="${it.src}">`}
+      <button type="button" class="mp-del" onclick="removeTempMedia(${idx})">✕</button>
+    </div>
+  `).join('');
+}
+function removeTempMedia(idx) { tempMedia.splice(idx,1); renderTempMedia(); }
+
+document.getElementById('memMediaFiles').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []);
+  for (const f of files) {
+    const src = await fileToDataUrl(f);
+    tempMedia.push({ type: f.type.startsWith('video') ? 'video' : 'image', src });
+  }
+  renderTempMedia();
+});
+
+document.getElementById('memAudioFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (f) tempAudio = await fileToDataUrl(f);
+});
+
+function fileToDataUrl(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+document.getElementById('memoryForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('memId').value || ('m_' + Date.now());
+  const old = state.memories.find(x => x.id === id);
+  const obj = {
+    id,
+    title: document.getElementById('memTitle').value.trim(),
+    albumId: document.getElementById('memAlbum').value,
+    workType: document.getElementById('memWorkType').value.trim(),
+    date: document.getElementById('memDate').value,
+    location: document.getElementById('memLocation').value.trim(),
+    desc: document.getElementById('memDesc').value.trim(),
+    quote: document.getElementById('memQuote').value.trim(),
+    musicPreset: document.getElementById('memMusicPreset').value,
+    audioData: tempAudio,
+    favorite: old ? old.favorite : false,
+    media: tempMedia
+  };
+  const idx = state.memories.findIndex(x => x.id === id);
+  if (idx >= 0) state.memories[idx] = obj;
+  else state.memories.unshift(obj);
+  await saveAll();
+  closeModal('memoryModal');
+  render();
+  toast('✅ تحفظات الذكرى فالهاتف');
+});
+
+function openAlbumModal(id = null) {
+  const delBtn = document.getElementById('delAlbumBtn');
+  if (id) {
+    const a = getAlbum(id);
+    document.getElementById('albumModalTitle').textContent = 'تعديل الألبوم';
+    document.getElementById('albId').value = a.id;
+    document.getElementById('albName').value = a.name;
+    document.getElementById('albEmoji').value = a.emoji;
+    selectedColor = a.color;
+    delBtn.style.display = state.albums.length > 1 ? 'inline-flex' : 'none';
+    delBtn.onclick = async () => {
+      if (!confirm('واش متأكد بغيتي تحذف هاد الألبوم؟')) return;
+      state.albums = state.albums.filter(x => x.id !== a.id);
+      state.memories = state.memories.filter(m => m.albumId !== a.id);
+      state.openAlbumId = null;
+      await saveAll();
+      closeModal('albumModal');
+      render();
+      toast('تم حذف الألبوم');
+    };
+  } else {
+    document.getElementById('albumModalTitle').textContent = 'ألبوم جديد';
+    document.getElementById('albId').value = '';
+    document.getElementById('albName').value = '';
+    document.getElementById('albEmoji').value = '📁';
+    selectedColor = COLORS[0];
+    delBtn.style.display = 'none';
+  }
+  renderColorDots();
+  document.getElementById('albumModal').classList.add('open');
+}
+
+document.getElementById('albumForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('albId').value || ('alb_' + Date.now());
+  const obj = {
+    id,
+    name: document.getElementById('albName').value.trim(),
+    emoji: document.getElementById('albEmoji').value.trim() || '📁',
+    color: selectedColor
+  };
+  const idx = state.albums.findIndex(x => x.id === id);
+  if (idx >= 0) state.albums[idx] = obj;
+  else state.albums.push(obj);
+  await saveAll();
+  closeModal('albumModal');
+  render();
+  toast('✅ تحفظ الألبوم');
+});
+
+async function toggleFav(id, ev) {
+  ev.stopPropagation();
+  const m = state.memories.find(x => x.id === id);
+  if (!m) return;
+  m.favorite = !m.favorite;
+  await saveAll();
+  render();
+}
+
+function openDetail(id) {
+  const m = state.memories.find(x => x.id === id);
+  if (!m) return;
+  const alb = getAlbum(m.albumId);
+  const mediaList = m.media || [];
+  document.getElementById('detailBody').innerHTML = `
+    <div class="modal-head">
+      <h2>${alb.emoji} ${escapeHtml(m.title)}</h2>
+      <button class="icon-btn" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    ${mediaList.length ? `
+      <div style="display:grid;grid-template-columns:${mediaList.length>1?'1fr 1fr':'1fr'};gap:8px;margin-bottom:12px;">
+        ${mediaList.map(it => it.type==='video'
+          ? `<video src="${it.src}" controls style="width:100%;max-height:240px;border-radius:14px;background:#000;"></video>`
+          : `<img src="${it.src}" style="width:100%;max-height:240px;object-fit:cover;border-radius:14px;">`).join('')}
+      </div>` : ''}
+    <div class="card-meta" style="margin-bottom:10px;">
+      <span>📅 ${m.date || ''}</span>
+      ${m.location ? `<span>📍 ${escapeHtml(m.location)}</span>` : ''}
+      <span>${alb.emoji} ${escapeHtml(alb.name)}</span>
+    </div>
+    ${m.workType ? `<div class="work-tag" style="margin-bottom:10px;">💼 نوع العمل: ${escapeHtml(m.workType)}</div>` : ''}
+    ${m.desc ? `<p style="line-height:1.65;font-size:14.5px;margin:0 0 10px;">${escapeHtml(m.desc)}</p>` : ''}
+    ${m.quote ? `<blockquote style="margin:10px 0;padding:10px 14px;border-right:4px solid var(--primary);background:var(--surface-2);border-radius:12px;font-style:italic;font-size:13.5px;">«${escapeHtml(m.quote)}»</blockquote>` : ''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+      <button class="btn btn-primary" onclick="closeModal('detailModal');playMemorySlideshow('${m.id}')">▶️ تشغيل العرض</button>
+      <button class="btn btn-soft" onclick="closeModal('detailModal');openMemoryModal('${m.id}')">✏️ تعديل / زيد صور</button>
+      <button class="btn btn-soft" onclick="toggleFav('${m.id}',event);openDetail('${m.id}')">${m.favorite?'❤️ فالمفضلة':'🤍 زيد للمفضلة'}</button>
+      <button class="btn btn-danger" onclick="deleteMemory('${m.id}')">🗑️ حذف</button>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+async function deleteMemory(id) {
+  if (!confirm('تحذف هاد الذكرى؟')) return;
+  state.memories = state.memories.filter(x => x.id !== id);
+  await saveAll();
+  closeModal('detailModal');
+  render();
+  toast('تم حذف الذكرى');
+}
+
+// Backup Export / Import
+function exportBackup() {
+  const payload = { version: 1, exportedAt: new Date().toISOString(), albums: state.albums, memories: state.memories };
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `dikrayati-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('⬇️ تم تحميل النسخة الاحتياطية');
+}
+
+async function importBackup(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const txt = await f.text();
+    const data = JSON.parse(txt);
+    if (Array.isArray(data.albums) && Array.isArray(data.memories)) {
+      state.albums = data.albums;
+      state.memories = data.memories;
+      await saveAll();
+      render();
+      toast('✅ تم استرجاع البيانات بنجاح');
+    } else {
+      toast('ملف غير صالح');
+    }
+  } catch {
+    toast('تعذر قراءة الملف');
+  }
+}
+
+// Slideshow + Web Audio Synth
+let ssSlides = [];
+let ssIdx = 0;
+let ssTimer = null;
+let ssProgressTimer = null;
+let ssPlaying = true;
+let ssMuted = false;
+let ssSpeed = 4500;
+let audioCtx = null;
+let musicInterval = null;
+let customAudioEl = null;
+
+function stopMusic() {
+  if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
+  if (customAudioEl) { customAudioEl.pause(); customAudioEl = null; }
+}
+
+function startMusic(preset, audioData) {
+  stopMusic();
+  if (ssMuted) return;
+  if (audioData) {
+    customAudioEl = new Audio(audioData);
+    customAudioEl.loop = true;
+    customAudioEl.play().catch(()=>{});
+    return;
+  }
+  if (!preset || preset === 'none') return;
+  const chords = {
+    calm: [261.6, 329.6, 392.0, 493.8],
+    travel: [293.6, 369.9, 440.0, 587.3],
+    coffee: [220.0, 261.6, 329.6, 392.0]
+  };
+  const notes = chords[preset] || chords.calm;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let step = 0;
+    const playNote = () => {
+      if (ssMuted || !document.getElementById('slideshow').classList.contains('open')) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = notes[step % notes.length];
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 1.45);
+      step++;
+    };
+    playNote();
+    musicInterval = setInterval(playNote, 1500);
+  } catch {}
+}
+
+function playMemorySlideshow(id) {
+  const m = state.memories.find(x => x.id === id);
+  if (!m) return;
+  const slides = (m.media && m.media.length ? m.media : [{ type:'image', src: makeSvg(m.title, m.date, '#2563eb', '#7c3aed', getAlbum(m.albumId).emoji) }])
+    .map(it => ({ ...it, mem: m }));
+  launchSlideshow(m.title, slides, m.musicPreset, m.audioData);
+}
+
+function playAlbumSlideshow(albId) {
+  const alb = getAlbum(albId);
+  const mems = state.memories.filter(m => m.albumId === albId).sort((a,b) => (a.date||'').localeCompare(b.date||''));
+  const slides = [];
+  mems.forEach(m => {
+    const items = (m.media && m.media.length) ? m.media : [{ type:'image', src: makeSvg(m.title, m.date, alb.color, '#0f172a', alb.emoji) }];
+    items.forEach(it => slides.push({ ...it, mem: m }));
+  });
+  if (!slides.length) { toast('الألبوم خاوي دابا'); return; }
+  const firstAudio = mems.find(m => m.audioData)?.audioData || null;
+  const preset = mems.find(m => m.musicPreset && m.musicPreset !== 'none')?.musicPreset || 'travel';
+  launchSlideshow(`${alb.emoji} ${alb.name}`, slides, preset, firstAudio);
+}
+
+function launchSlideshow(title, slides, preset, audioData) {
+  ssSlides = slides;
+  ssIdx = 0;
+  ssPlaying = true;
+  document.getElementById('ssHeaderTitle').textContent = title;
+  document.getElementById('ssPlayBtn').textContent = '⏸ إيقاف';
+  document.getElementById('slideshow').classList.add('open');
+  document.getElementById('ssBars').innerHTML = slides.map((_,i) => `<div class="ss-bar"><div class="ss-bar-fill" id="ssFill${i}"></div></div>`).join('');
+  showSlide();
+  startMusic(preset, audioData);
+}
+
+function showSlide() {
+  clearTimeout(ssTimer); clearInterval(ssProgressTimer);
+  const s = ssSlides[ssIdx];
+  if (!s) return;
+  const m = s.mem;
+  document.getElementById('ssStage').innerHTML = s.type === 'video'
+    ? `<video class="ss-media" src="${s.src}" autoplay muted playsinline></video>`
+    : `<img class="ss-media" src="${s.src}" alt="${escapeHtml(m.title)}">`;
+  document.getElementById('ssMeta').innerHTML = `
+    <div style="font-size:18px;font-weight:800;">${escapeHtml(m.title)}</div>
+    <div style="font-size:12.5px;opacity:.85;margin-top:3px;">${m.date||''} ${m.location ? '• '+escapeHtml(m.location):''} ${m.workType ? '• 💼 '+escapeHtml(m.workType):''}</div>
+    ${m.quote ? `<div style="font-size:13.5px;margin-top:6px;font-style:italic;color:#fde68a;">«${escapeHtml(m.quote)}»</div>` : ''}
+  `;
+  ssSlides.forEach((_,i) => {
+    const f = document.getElementById('ssFill'+i);
+    if (f) f.style.width = i < ssIdx ? '100%' : '0%';
+  });
+  if (ssPlaying) {
+    const start = Date.now();
+    ssProgressTimer = setInterval(() => {
+      const pct = Math.min(100, ((Date.now() - start) / ssSpeed) * 100);
+      const f = document.getElementById('ssFill'+ssIdx);
+      if (f) f.style.width = pct + '%';
+    }, 60);
+    ssTimer = setTimeout(nextSlide, ssSpeed);
+  }
+}
+
+function nextSlide() {
+  ssIdx = (ssIdx + 1) % ssSlides.length;
+  showSlide();
+}
+
+function togglePlay(e) {
+  e.stopPropagation();
+  ssPlaying = !ssPlaying;
+  document.getElementById('ssPlayBtn').textContent = ssPlaying ? '⏸ إيقاف' : '▶️ تشغيل';
+  if (ssPlaying) showSlide();
+  else { clearTimeout(ssTimer); clearInterval(ssProgressTimer); }
+}
+
+function toggleMute(e) {
+  e.stopPropagation();
+  ssMuted = !ssMuted;
+  document.getElementById('ssMuteBtn').textContent = ssMuted ? '🔇' : '🔊';
+  if (ssMuted) stopMusic();
+  else if (ssSlides[ssIdx]) startMusic(ssSlides[ssIdx].mem.musicPreset, ssSlides[ssIdx].mem.audioData);
+}
+
+function setSpeed(ms, e) {
+  e.stopPropagation();
+  ssSpeed = ms;
+  document.querySelectorAll('[data-spd]').forEach(b => b.classList.toggle('active', Number(b.dataset.spd) === ms));
+  if (ssPlaying) showSlide();
+}
+
+function closeSlideshow() {
+  clearTimeout(ssTimer); clearInterval(ssProgressTimer);
+  stopMusic();
+  document.getElementById('slideshow').classList.remove('open');
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+init();
+</script>
+</body>
+</html>
