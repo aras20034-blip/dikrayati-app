@@ -27,12 +27,13 @@ jobs:
         run: |
           mkdir -p www cap-build
           cp index.html www/index.html
+          cp package.json cap-build/package.json
+          cp capacitor.config.json cap-build/capacitor.config.json
           cd cap-build
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "ذكرياتي" "com.zouhair.dikrayati" --web-dir=../www
+          npm install
+          npm install @capacitor/cli@6
           npx cap add android
-          npx cap copy android
+          npx cap sync android
 
       - name: Build Debug APK
         run: |
@@ -45,4 +46,3 @@ jobs:
         with:
           name: dikrayati-debug-apk
           path: cap-build/android/app/build/outputs/apk/debug/app-debug.apk
-          
