@@ -1379,16 +1379,38 @@ async function importAlbum(e) {
 }
 function exportAlbum(albId) {
   const alb = getAlbum(albId);
+  async function exportAlbum(albId) {
+  const alb = getAlbum(albId);
   const mems = state.memories.filter(m => m.albumId === albId);
   const payload = { kind: 'dikrayati_album', version: 1, album: alb, memories: mems };
-  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
+  const fileName = `album-${alb.id}-${new Date().toISOString().slice(0, 10)}.json`;
+  const file = new File([JSON.stringify(payload)], fileName, { type: 'application/json' });
+
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        title: alb.name,
+        text: `ألبوم ${alb.name} من تطبيق ذكرياتي`,
+        files: [file]
+      });
+      toast('📤 تمت مشاركة ملف الألبوم');
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+
+  const url = URL.createObjectURL(file);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `album-${alb.id}-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = fileName;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
-  toast('📤 تم تجهيز ملف الألبوم للمشاركة');
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast('📤 تم تجهيز ملف الألبوم للتحميل');
+}
+
 }
 
 async function importAlbum(e) {
