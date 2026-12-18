@@ -1299,19 +1299,8 @@ function closeSlideshow() {
   stopMusic();
   document.getElementById('slideshow').classList.remove('open');
 }
-function exportAlbum(albId) {
-  const alb = getAlbum(albId);
-  const mems = state.memories.filter(m => m.albumId === albId);
-  const payload = { kind: 'dikrayati_album', version: 1, album: alb, memories: mems };
-  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `album-${alb.id}-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  toast('📤 تم تجهيز ملف الألبوم للمشاركة');
-}
+
+
 
 async function importAlbum(e) {
   const f = e.target.files[0];
@@ -1338,47 +1327,10 @@ async function importAlbum(e) {
     toast('تعذر استيراد الألبوم');
   }
 }
-  function exportAlbum(albId) {
-  const alb = getAlbum(albId);
-  const mems = state.memories.filter(m => m.albumId === albId);
-  const payload = { kind: 'dikrayati_album', version: 1, album: alb, memories: mems };
-  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `album-${alb.id}-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  toast('📤 تم تجهيز ملف الألبوم للمشاركة');
-}
+  
 
-async function importAlbum(e) {
-  const f = e.target.files[0];
-  if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    if (data.kind !== 'dikrayati_album' || !data.album || !Array.isArray(data.memories)) {
-      toast('ملف ألبوم غير صالح');
-      return;
-    }
-    const newAlbId = 'alb_' + Date.now();
-    const newAlbum = { ...data.album, id: newAlbId, name: `${data.album.name} (مشترك)` };
-    state.albums.push(newAlbum);
-    const importedMems = data.memories.map((m, i) => ({
-      ...m,
-      id: `m_${Date.now()}_${i}`,
-      albumId: newAlbId
-    }));
-    state.memories.unshift(...importedMems);
-    await saveAll();
-    render();
-    toast('✅ تزاد الألبوم المشترك بنجاح');
-  } catch {
-    toast('تعذر استيراد الألبوم');
-  }
-}
-function exportAlbum(albId) {
-  const alb = getAlbum(albId);
+
+
   async function exportAlbum(albId) {
   const alb = getAlbum(albId);
   const mems = state.memories.filter(m => m.albumId === albId);
@@ -1411,33 +1363,8 @@ function exportAlbum(albId) {
   toast('📤 تم تجهيز ملف الألبوم للتحميل');
 }
 
-}
 
-async function importAlbum(e) {
-  const f = e.target.files[0];
-  if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    if (data.kind !== 'dikrayati_album' || !data.album || !Array.isArray(data.memories)) {
-      toast('ملف ألبوم غير صالح');
-      return;
-    }
-    const newAlbId = 'alb_' + Date.now();
-    const newAlbum = { ...data.album, id: newAlbId, name: `${data.album.name} (مشترك)` };
-    state.albums.push(newAlbum);
-    const importedMems = data.memories.map((m, i) => ({
-      ...m,
-      id: `m_${Date.now()}_${i}`,
-      albumId: newAlbId
-    }));
-    state.memories.unshift(...importedMems);
-    await saveAll();
-    render();
-    toast('✅ تزاد الألبوم المشترك بنجاح');
-  } catch {
-    toast('تعذر استيراد الألبوم');
-  }
-}
+
   
 function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
