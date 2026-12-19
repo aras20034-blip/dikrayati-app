@@ -890,11 +890,11 @@ function renderStats(el) {
         <button class="btn btn-primary" onclick="exportBackup()">⬇️ تحميل نسخة احتياطية</button>
         <label class="btn btn-soft" style="cursor:pointer;">
           ⬆️ استرجاع نسخة
-          <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+          <input type="file" accept="application/json,.json,text/plain,*/*" style="display:none;" onchange="importBackup(event)">
         </label>
     <label class="btn btn-soft" style="cursor:pointer;">
   📥 استيراد ألبوم
-  <input type="file" accept=".json" style="display:none;" onchange="importAlbum(event)">
+  <input type="file" accept="application/json,.json,text/plain,*/*" style="display:none;" onchange="importAlbum(event)">
 </label>
 </div>
     </div>
@@ -1304,6 +1304,7 @@ function closeSlideshow() {
 
 async function importAlbum(e) {
   const f = e.target.files[0];
+  e.target.value = '';
   if (!f) return;
   try {
     const data = JSON.parse(await f.text());
@@ -1331,41 +1332,64 @@ async function importAlbum(e) {
 
 
 
-  async function exportAlbum(albId) {
+async function exportAlbum(albId) {
   const alb = getAlbum(albId);
   const mems = state.memories.filter(m => m.albumId === albId);
+  if (!mems.length) { toast('الألبوم خاوي'); return; }
   const payload = { kind: 'dikrayati_album', version: 1, album: alb, memories: mems };
+  const json = JSON.stringify(payload);
   const fileName = `album-${alb.id}-${new Date().toISOString().slice(0, 10)}.json`;
-  const file = new File([JSON.stringify(payload)], fileName, { type: 'application/json' });
 
+  // 1) Android / iOS (Capacitor): نكتبو الملف ونحلو نافذة المشاركة الأصلية
+  const cap = window.Capacitor;
+  if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins) {
+    const { Filesystem, Share } = cap.Plugins;
+    if (Filesystem && Share) {
+      try {
+        toast('⏳ كنجهز الملف...');
+        await Filesystem.writeFile({
+          path: fileName,
+          data: json,
+          directory: 'CACHE',
+          encoding: 'utf8'
+        });
+        const { uri } = await Filesystem.getUri({ path: fileName, directory: 'CACHE' });
+        await Share.share({
+          title: alb.name,
+          text: `ألبوم ${alb.name} من تطبيق ذكرياتي`,
+          files: [uri],
+          dialogTitle: 'شارك الألبوم'
+        });
+        return;
+      } catch (err) {
+        const msg = String((err && (err.message || err)) || '');
+        if (/cancel/i.test(msg)) return;
+        toast('تعذرت المشاركة: ' + msg.slice(0, 60));
+        return;
+      }
+    }
+    toast('خاص تثبت plugins: Share و Filesystem');
+    return;
+  }
+
+  // 2) المتصفح: Web Share API ثم التحميل
+  const file = new File([json], fileName, { type: 'application/json' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({
-        title: alb.name,
-        text: `ألبوم ${alb.name} من تطبيق ذكرياتي`,
-        files: [file]
-      });
-      toast('📤 تمت مشاركة ملف الألبوم');
+      await navigator.share({ title: alb.name, text: `ألبوم ${alb.name} من تطبيق ذكرياتي`, files: [file] });
       return;
     }
   } catch (err) {
     if (err && err.name === 'AbortError') return;
   }
-
   const url = URL.createObjectURL(file);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
   toast('📤 تم تجهيز ملف الألبوم للتحميل');
 }
 
-
-
-  
 function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 }
